@@ -1,23 +1,23 @@
-# گزارش تغییرات
+# Changelog
 
-## 2026-12-05 — اجرای بومی و یک‌کلیکی روی macOS
+## 2026-12-05 — Native one-click startup on macOS
 
-- اجرای چت بدون Docker اضافه شد: بک‌اند با Python 3 و کتابخانهٔ استاندارد آن اجرا می‌شود و رابط وب با JavaScript و CSS ساده ارائه می‌شود.
-- Centrifugo نسخهٔ 6.10.4 با موتور حافظه به‌صورت باینری محلی اجرا می‌شود. نصب‌کننده باینری متناسب با معماری macOS را دریافت و SHA-256 آن را بررسی می‌کند.
-- شروع با دابل‌کلیک روی `start-mac.command` و توقف با `stop-mac.command` فراهم شد. معادل Terminal آن‌ها `./start.sh` و `./stop.sh` است.
-- سرویس‌ها به‌عنوان LaunchAgent کاربر اجرا می‌شوند؛ شروع مجدد سرویس‌های از قبل ثبت‌شده پشتیبانی می‌شود و لانچر تا پاسخ موفق `/health` منتظر می‌ماند.
-- IP شبکهٔ محلی به‌طور خودکار تشخیص داده می‌شود. با `./start.sh --lan-ip ADDRESS` می‌توان آن را دستی تعیین کرد. آدرس چت در Terminal چاپ می‌شود و مرورگر خودکار باز نمی‌شود.
-- کلیدهای JWT و HTTP API در `.env` محلی ساخته می‌شوند. فایل اسرار، باینری نصب‌شده، گزارش‌ها و فایل‌های اجرای موقت در Git ثبت نمی‌شوند.
-- صفحهٔ چت روی پورت 3000 و WebSocket روی 8000 در شبکهٔ محلی گوش می‌دهند. در اجرای بومی، API داخلی Centrifugo روی `127.0.0.1:8001` محدود است.
-- تاریخچهٔ پیام در حافظه است؛ دیتابیس و Redis استفاده نمی‌شود و پیام‌ها با خاموش‌شدن Centrifugo پاک می‌شوند.
-- پیکربندی Docker Compose در پروژه نگه داشته شد، اما روش اصلی مستندشده برای مک دیگر به Docker وابسته نیست.
+- Added a no-Docker runtime: the backend uses Python 3 and its standard library, and the web interface uses plain JavaScript and CSS.
+- Runs Centrifugo 6.10.4 as a local binary with the in-memory engine. The installer downloads the binary for the Mac's architecture and verifies its SHA-256 checksum.
+- Added Finder launchers: double-click `start-mac.command` to start and `stop-mac.command` to stop. The Terminal equivalents are `./start.sh` and `./stop.sh`.
+- Runs the services as per-user LaunchAgents. Starting again restarts already registered services, and the launcher waits for a successful `/health` response.
+- Detects the active LAN address automatically, with `./start.sh --lan-ip ADDRESS` available to set it manually. The chat URL is printed in Terminal; a browser is not opened automatically.
+- Generates JWT and HTTP API keys in the local `.env` file. Secrets, the downloaded binary, logs, and runtime files are excluded from Git.
+- Serves the chat page on port 3000 and the WebSocket on port 8000. In the native setup, the internal Centrifugo API is bound to `127.0.0.1:8001`.
+- Uses in-memory message history; no database or Redis is required, and messages are cleared when Centrifugo stops.
+- Retains the Docker Compose configuration, while the documented native macOS workflow no longer depends on Docker.
 
-### پشتیبانی سیستم‌عامل
+### Platform support
 
-این نسخهٔ یک‌کلیکی فقط macOS را پشتیبانی می‌کند. اسکریپت اجرا از `launchd` استفاده می‌کند و نصب‌کننده فقط باینری macOS را دریافت می‌کند. کد Python و رابط وب قابلیت اجرا روی Linux دارند، اما نصب‌کنندهٔ باینری Linux و سرویس `systemd` هنوز اضافه نشده‌اند.
+The one-click launcher currently supports macOS only. It uses `launchd`, and the installer downloads macOS binaries. The Python backend and web interface can run on Linux, but a Linux binary installer and a `systemd` service have not been added.
 
-### بررسی انجام‌شده
+### Verification
 
-- شروع سرویس با `./start.sh` و توقف با `./stop.sh` به‌صورت دستی بررسی شد.
-- پاسخ `{"status":"ok"}` از `http://127.0.0.1:3000/health` و گوش‌دادن پورت‌های 3000 و 8000 تأیید شد.
-- تب‌های دو مرورگر به اتاق عمومی وصل شدند و پیام‌ها را به‌صورت زنده مبادله کردند.
+- Manually verified starting with `./start.sh` and stopping with `./stop.sh`.
+- Confirmed `{"status":"ok"}` from `http://127.0.0.1:3000/health` and listeners on ports 3000 and 8000.
+- Connected two browser sessions to the public room and exchanged messages in real time.

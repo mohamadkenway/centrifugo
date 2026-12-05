@@ -1,78 +1,77 @@
-# چت محلی با Centrifugo
+# LAN Chat with Centrifugo
 
-چت زندهٔ ساده برای دستگاه‌های متصل به یک شبکهٔ محلی. Centrifugo 6 با موتور حافظه اجرا می‌شود؛ پیام‌ها بعد از راه‌اندازی مجدد باقی نمی‌مانند. برنامه روی macOS مستقیماً اجرا می‌شود و برای شروع یا توقف به Docker احتیاج ندارد.
+A lightweight real-time chat for devices on the same local network. Centrifugo 6 uses its in-memory engine, so messages are not retained after Centrifugo restarts. The native macOS setup runs without Docker.
 
-گزارش تغییرات پیاده‌سازی در [CHANGELOG.md](CHANGELOG.md) ثبت شده است.
+See [CHANGELOG.md](CHANGELOG.md) for the implementation history.
 
-## نیازمندی‌ها
+## Requirements
 
 - macOS
 - Python 3
-- اتصال اینترنت فقط برای دریافت باینری رسمی Centrifugo در اجرای اول
+- An internet connection on the first launch to download the Centrifugo binary
 
-## پشتیبانی از لینوکس
+## Linux support
 
-اجرای بومی و یک‌کلیکی فعلی مخصوص macOS است: اسکریپت راه‌اندازی `launchd` را به‌کار می‌برد و دریافت باینری نیز برای macOS تنظیم شده است. بک‌اند Python و رابط وب قابل اجرا روی لینوکس هستند، اما لانچر Linux و سرویس `systemd` هنوز پیاده‌سازی نشده‌اند. پیکربندی Docker Compose هم در پروژه باقی مانده است.
+The current native one-click launcher supports macOS only. It uses `launchd`, and the installer downloads macOS binaries. The Python backend and web interface can run on Linux, but a Linux binary installer and a `systemd` service have not been implemented. The Docker Compose configuration is still included.
 
-## شروع با دابل‌کلیک
+## Start with a double-click
 
-در Finder فایل `start-mac.command` را دابل‌کلیک کن. دفعهٔ اول باینری Centrifugo از صفحهٔ رسمی GitHub دریافت و با SHA-256 بررسی می‌شود؛ سپس تنظیمات خصوصی ساخته و سرویس‌ها در پس‌زمینه اجرا می‌شوند. آدرس چت در Terminal چاپ می‌شود و مرورگر خودکار باز نمی‌شود. در دفعات بعد، لانچر از باینری موجود استفاده می‌کند.
+In Finder, double-click `start-mac.command`. On the first launch, the installer downloads the official Centrifugo binary from GitHub and verifies its SHA-256 checksum. The launcher creates private local settings and starts the services in the background. It prints the chat URL in Terminal and does not open a browser. Later launches reuse the downloaded binary.
 
-می‌توانی از Terminal هم در پوشهٔ پروژه اجرا کنی:
+You can also start the services from Terminal in the project directory:
 
     ./start.sh
 
-برای انتخاب دستی IP:
+To set the LAN address manually:
 
     ./start.sh --lan-ip 192.168.1.10
 
-آدرس چاپ‌شده را روی مک و رایانه‌های دیگر همان شبکه باز کن، مثلاً `http://192.168.1.10:3000`. برنامه IP فعال را هنگام شروع تشخیص می‌دهد.
+Open the printed URL manually on the Mac or another device on the same network, for example `http://192.168.1.10:3000`. The launcher detects the active LAN address by default.
 
-## توقف
+## Stop
 
-در Finder فایل `stop-mac.command` را دابل‌کلیک کن یا در Terminal بزن:
+In Finder, double-click `stop-mac.command`, or run this in Terminal:
 
     ./stop.sh
 
-برای شروع مجدد دوباره `start-mac.command` را دابل‌کلیک کن. راه‌اندازی مجدد Centrifugo تاریخچهٔ پیام‌ها را پاک می‌کند.
+Double-click `start-mac.command` again to restart. Restarting Centrifugo clears the in-memory message history.
 
-## وضعیت و گزارش‌ها
+## Status and logs
 
-آماده‌بودن برنامه را بررسی کن:
+Check that the application is ready:
 
     curl http://127.0.0.1:3000/health
 
-گزارش‌ها در `logs/centrifugo.log` و `logs/web.log` هستند. پوشه‌ها و باینری محلی در Git ثبت نمی‌شوند.
+Logs are written to `logs/centrifugo.log` and `logs/web.log`. Local binaries, runtime files, logs, and secrets are excluded from Git.
 
-## آزمون در شبکه
+## Test on the local network
 
-1. `start-mac.command` را روی مک اجرا کن و آدرس چاپ‌شده را یادداشت کن.
-2. آدرس را در مرورگر مک و یک دستگاه دیگر در همان شبکه باز کن.
-3. با دو نام متفاوت وارد اتاق عمومی شو و از هر دو طرف پیام بفرست.
-4. `stop-mac.command` را اجرا کن و دوباره `start-mac.command` را بزن.
-5. صفحه‌ها خودکار وصل می‌شوند؛ با بارگذاری دوباره باید اتاق خالی باشد.
+1. Run `start-mac.command` on the Mac and note the printed address.
+2. Open that address in a browser on the Mac and on another device on the same network.
+3. Join the public room with two different names and send messages from both devices.
+4. Run `stop-mac.command`, then start the services again with `start-mac.command`.
+5. The pages should reconnect. Reloading should show an empty room because messages are not persisted.
 
-## فایروال و دسترسی شبکه
+## Firewall and network access
 
-اگر دستگاه دیگر وصل نمی‌شود، مطمئن شو هر دو دستگاه در یک شبکه‌اند و گزینهٔ client isolation در روتر خاموش است. در macOS مسیر **System Settings → Network → Firewall** را باز کن. اگر macOS برای Python یا Centrifugo اجازهٔ اتصال ورودی خواست، اجازه بده؛ فایروال را خاموش نکن.
+If another device cannot connect, confirm that both devices are on the same network and that client isolation is disabled on the router. On macOS, open **System Settings → Network → Firewall**. If macOS asks to allow incoming connections for Python or Centrifugo, allow them; do not turn off the firewall.
 
-پورت‌های 3000 (صفحهٔ چت) و 8000 (WebSocket) روی شبکهٔ محلی در دسترس‌اند. API محافظت‌شده فقط روی خود مک و پورت 8001 گوش می‌دهد. روی روتر port forwarding نساز و سرویس را در اینترنت عمومی منتشر نکن. [راهنمای Apple دربارهٔ فایروال مک](https://support.apple.com/en-gb/guide/mac-help/-mh11783/mac)
+Ports 3000 (web page) and 8000 (WebSocket) are available on the local network. The protected Centrifugo API listens only on `127.0.0.1:8001` in the native setup. Do not configure router port forwarding or expose the service to the public internet. See [Apple's Mac firewall guide](https://support.apple.com/en-gb/guide/mac-help/-mh11783/mac).
 
-## عیب‌یابی
+## Troubleshooting
 
-- اگر اجرای اول به خطای دانلود خورد، اتصال اینترنت را بررسی و `start-mac.command` را دوباره اجرا کن.
-- IP مک را با `ipconfig getifaddr en0` ببین. اگر رابط شبکهٔ دیگری داری، IP درست را با `./start.sh --lan-ip YOUR_IP` بده.
-- اگر پورت 3000 یا 8000 اشغال است، برنامه‌ای که آن پورت را گرفته ببند و چت را دوباره شروع کن.
-- اگر صفحه باز می‌شود اما وصل نمی‌شود، گزارش‌های دو فایل داخل پوشهٔ `logs` را بررسی کن.
-- روترهای مهمان یا شبکه‌های Wi‑Fi با client isolation اجازهٔ ارتباط دستگاه‌ها با هم را نمی‌دهند.
+- If the first launch cannot download Centrifugo, check the internet connection and run `start-mac.command` again.
+- Find the Mac's IP with `ipconfig getifaddr en0`. If you use another network interface, pass its address with `./start.sh --lan-ip YOUR_IP`.
+- If port 3000 or 8000 is already in use, stop the application using that port and start the chat again.
+- If the page loads but does not connect, check the two files in the `logs` directory.
+- Guest networks or Wi-Fi networks with client isolation enabled may block communication between devices.
 
-## امنیت و حریم خصوصی
+## Security and privacy
 
-کلید امضای JWT و کلید HTTP API در فایل محلی `.env` نگهداری می‌شوند و به مرورگر فرستاده نمی‌شوند. بک‌اند نام و پیام را بررسی می‌کند و Centrifugo فقط مبدأهای مجاز محلی را می‌پذیرد. پیام‌ها برای اعضای اتاق عمومی قابل مشاهده‌اند؛ نام‌ها هویت تأییدشده نیستند، پس فقط روی شبکهٔ مورداعتماد استفاده کن.
+The JWT signing key and HTTP API key are stored in the local `.env` file and are not sent to the browser. The backend validates names and messages, and Centrifugo accepts only configured origins. Messages are visible to everyone in the public room. Names are not verified identities, so use the chat only on a trusted network.
 
-هیچ دیتابیس، Redis یا فضای ذخیره‌سازی دائمی استفاده نمی‌شود. موتور حافظه پیام‌ها را فقط تا زمان خاموش‌شدن Centrifugo نگه می‌دارد.
+The project uses no database, Redis, or persistent message storage. The in-memory engine retains messages only until Centrifugo stops.
 
-## پیکربندی
+## Configuration
 
-`config.json` از قالب رسمی Centrifugo v6 استفاده می‌کند. اسرار و مبدأهای مجاز از متغیرهای محیطی مستند Centrifugo می‌آیند؛ جایگزینی متغیر شِل داخل JSON استفاده نشده است. برای جزئیات به [راهنمای پیکربندی](https://centrifugal.dev/docs/server/configuration)، [احراز هویت JWT](https://centrifugal.dev/docs/server/authentication) و [HTTP API](https://centrifugal.dev/docs/server/server_api) مراجعه کن.
-
+`config.json` uses the Centrifugo v6 configuration format. Secrets and allowed origins are supplied through Centrifugo's documented environment variables; shell expansion inside JSON is not used. See the [configuration guide](https://centrifugal.dev/docs/server/configuration), [JWT authentication guide](https://centrifugal.dev/docs/server/authentication), and [HTTP API guide](https://centrifugal.dev/docs/server/server_api).
