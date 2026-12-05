@@ -1,0 +1,42 @@
+{
+  "http_server": {
+    "address": "0.0.0.0",
+    "port": 8000,
+    "internal_address": "0.0.0.0",
+    "internal_port": "8001"
+  },
+  "engine": {
+    "type": "memory"
+  },
+  "client": {
+    "allowed_origins": [
+      "http://localhost:3000",
+      "http://127.0.0.1:3000"
+    ]
+  },
+  "channel": {
+    "namespaces": [
+      {
+        "name": "chat",
+        "allow_subscribe_for_client": true,
+        "history_size": 0
+      }
+    ]
+  },
+  "health": {
+    "enabled": true
+  },
+  "http_api": {
+    "insecure": false
+  },
+  "admin": {
+    "enabled": false
+  },
+  "prometheus": {
+    "enabled": false
+  },
+  "log": {
+    "level": "info"
+  }
+}
+

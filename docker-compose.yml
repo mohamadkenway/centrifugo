@@ -1,0 +1,64 @@
+services:
+  centrifugo:
+    image: centrifugo/centrifugo:v6.10.4
+    container_name: lan-chat-centrifugo
+    command: ["centrifugo", "-c", "/centrifugo/config.json"]
+    restart: unless-stopped
+    environment:
+      CENTRIFUGO_CLIENT_TOKEN_HMAC_SECRET_KEY: "${CENTRIFUGO_CLIENT_TOKEN_HMAC_SECRET_KEY:?Run ./start.sh first}"
+      CENTRIFUGO_HTTP_API_KEY: "${CENTRIFUGO_HTTP_API_KEY:?Run ./start.sh first}"
+      CENTRIFUGO_CLIENT_ALLOWED_ORIGINS: "${CENTRIFUGO_CLIENT_ALLOWED_ORIGINS:?Run ./start.sh first}"
+    ports:
+      - "${LAN_IP:?Run ./start.sh first}:8000:8000"
+    volumes:
+      - ./config.json:/centrifugo/config.json:ro
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    user: "65532:65532"
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 65535
+    mem_limit: 256m
+    cpus: 0.50
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lan-chat-web
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      CENTRIFUGO_API_URL: http://centrifugo:8001
+    depends_on:
+      - centrifugo
+    ports:
+      - "${LAN_IP:?Run ./start.sh first}:3000:3000"
+    read_only: true
+    tmpfs:
+      - /tmp:size=8m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    user: "10001:10001"
+    mem_limit: 128m
+    cpus: 0.25
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3000/health', timeout=3).read()"
+      interval: 10s
+      timeout: 4s
+      retries: 5
+      start_period: 10s
+

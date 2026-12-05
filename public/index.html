@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>LAN Chat</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="LAN Chat home">
+          <span class="brand-mark" aria-hidden="true">↗</span>
+          <span>LAN Chat</span>
+        </a>
+        <span class="room-label"><span class="room-dot"></span> Public room</span>
+      </header>
+
+      <section id="join-panel" class="join-card">
+        <div class="eyebrow">PRIVATE LOCAL NETWORK</div>
+        <h1>Say hello.</h1>
+        <p class="intro">Choose a name and join the shared room. Your messages appear live for everyone connected.</p>
+        <form id="join-form">
+          <label for="username">Your name</label>
+          <div class="join-row">
+            <input id="username" name="username" maxlength="24" autocomplete="nickname" placeholder="For example, Sara" required>
+            <button class="primary-button" type="submit">Join room <span aria-hidden="true">→</span></button>
+          </div>
+          <p class="hint">English and Persian names are welcome.</p>
+          <p id="join-error" class="form-error" role="alert"></p>
+        </form>
+      </section>
+
+      <section id="chat-panel" class="chat-card" hidden>
+        <div class="chat-heading">
+          <div>
+            <div class="eyebrow">THE CONVERSATION</div>
+            <h1>Public room</h1>
+          </div>
+          <div class="chat-identity">
+            <span class="avatar" id="user-avatar">?</span>
+            <span id="current-user"></span>
+            <button id="leave-button" class="quiet-button" type="button">Leave</button>
+          </div>
+        </div>
+
+        <div class="status-line" aria-live="polite">
+          <span id="status-dot" class="status-dot disconnected"></span>
+          <span id="connection-status">Disconnected</span>
+          <span id="status-detail" class="status-detail"></span>
+        </div>
+
+        <ol id="messages" class="messages" aria-live="polite" aria-label="Chat messages"></ol>
+
+        <form id="message-form" class="composer">
+          <label class="sr-only" for="message-input">Write a message</label>
+          <textarea id="message-input" rows="1" maxlength="2000" placeholder="Write a message…" disabled></textarea>
+          <button id="send-button" class="send-button" type="submit" aria-label="Send message" disabled>
+            <span>Send</span><span aria-hidden="true">↑</span>
+          </button>
+        </form>
+        <div class="composer-foot"><span>Enter to send</span><span>Messages are temporary</span></div>
+        <p id="send-error" class="form-error" role="alert"></p>
+      </section>
+
+      <footer class="page-footer">
+        <span>Runs on your local network</span>
+        <span>No message history is saved</span>
+      </footer>
+    </main>
+    <script src="/app.js" defer></script>
+  </body>
+</html>
+
